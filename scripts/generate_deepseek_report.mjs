@@ -387,15 +387,15 @@ async function fetchNaverNews(query, maxAgeDays = 14) {
   const NAVER_CLIENT_SECRET = (process.env.NAVER_CLIENT_SECRET || '').trim();
   if (!NAVER_CLIENT_ID || !NAVER_CLIENT_SECRET) return [];
 
-  const url = `https://openapi.naver.com/v1/search/news.json?query=${encodeURIComponent(query)}&display=20&sort=date`;
+  const url = `https://naverapihub.apigw.ntruss.com/search/v1/news?query=${encodeURIComponent(query)}&display=20&start=1&sort=date&format=json`;
   const cutoff = new Date(Date.now() - maxAgeDays * 24 * 60 * 60 * 1000);
 
   for (let attempt = 1; attempt <= 2; attempt++) {
     try {
       const res = await fetch(url, {
         headers: {
-          'X-Naver-Client-Id': NAVER_CLIENT_ID,
-          'X-Naver-Client-Secret': NAVER_CLIENT_SECRET,
+          'X-NCP-APIGW-API-KEY-ID': NAVER_CLIENT_ID,
+          'X-NCP-APIGW-API-KEY': NAVER_CLIENT_SECRET,
         },
         signal: AbortSignal.timeout(10000),
       });
