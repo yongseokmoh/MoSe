@@ -216,13 +216,13 @@ function saveCache(cache) {
   for (const [stockName, stockData] of Object.entries(cache.stocks || {})) {
     slim.stocks[stockName] = {
       baseline: {
-        entries: (stockData.baseline?.entries || []).slice(-300).map(e => ({
+        entries: (stockData.baseline?.entries || []).slice(-200).map(e => ({
           date: e.date,
           keywords: (e.keywords || []).slice(0, 6),
         })),
       },
       output_pool: {
-        entries: (stockData.output_pool?.entries || []).slice(0, 30).map(e => ({
+        entries: (stockData.output_pool?.entries || []).slice(0, 20).map(e => ({
           id: e.id,
           publishedAt: e.publishedAt,
           pubDate: e.pubDate,
@@ -379,9 +379,12 @@ function calculateScores(article, stockData) {
 // ==========================================
 // 뉴스 수집기: Naver News API + Google News RSS
 // ==========================================
+let naverErrorLogged = false;
+let naverSuccessCount = 0;
+
 async function fetchNaverNews(query, maxAgeDays = 14) {
-  const NAVER_CLIENT_ID = process.env.NAVER_CLIENT_ID;
-  const NAVER_CLIENT_SECRET = process.env.NAVER_CLIENT_SECRET;
+  const NAVER_CLIENT_ID = (process.env.NAVER_CLIENT_ID || '').trim();
+  const NAVER_CLIENT_SECRET = (process.env.NAVER_CLIENT_SECRET || '').trim();
   if (!NAVER_CLIENT_ID || !NAVER_CLIENT_SECRET) return [];
 
   const url = `https://openapi.naver.com/v1/search/news.json?query=${encodeURIComponent(query)}&display=20&sort=date`;
@@ -400,7 +403,14 @@ async function fetchNaverNews(query, maxAgeDays = 14) {
         await sleep(600);
         continue;
       }
-      if (!res.ok) return [];
+      if (!res.ok) {
+        if (!naverErrorLogged) {
+          naverErrorLogged = true;
+          const errBody = await res.text().catch(() => '');
+          console.warn(`⚠️ Naver API HTTP ${res.status}: ${errBody.slice(0, 200)}`);
+        }
+        return [];
+      }
 
       const data = await res.json();
       if (!data.items) return [];
@@ -435,10 +445,15 @@ async function fetchNaverNews(query, maxAgeDays = 14) {
           source: 'naver',
         });
       }
+      naverSuccessCount += items.length;
       return items;
     } catch (e) {
-      if (attempt === 2) console.error('Naver API error:', e.message);
-      else await sleep(400);
+      if (attempt === 2 && !naverErrorLogged) {
+        naverErrorLogged = true;
+        console.error('Naver API error:', e.message);
+      } else {
+        await sleep(400);
+      }
     }
   }
   return [];
@@ -1209,7 +1224,7 @@ async function main() {
     fs.writeFileSync(outPath, JSON.stringify(report, null, 2), 'utf-8');
 
     const elapsedSec = ((Date.now() - startTime) / 1000).toFixed(1);
-    console.log(`✅ Daily News Batch Completed in ${elapsedSec}s!`);
+    console.log(`✅ Daily News Batch Completed in ${elapsedSec}s! (Naver collected: ${naverSuccessCount})`);
   } catch (err) {
     console.error('FATAL ERROR:', err);
     process.exit(1);
