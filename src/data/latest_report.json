@@ -143,8 +143,39 @@
       "timestamp": 1797011584000
     },
     "summary": {
-      "summaryText": "제공된 뉴스 데이터가 없습니다. [뉴스 데이터] 항목이 비어 있어 글로벌 거시 경제·증시 흐름을 요약할 수 없습니다. 할루시네이션 방지 규칙에 따라 데이터 없이 방향성이나 지표를 임의로 서술하지 않습니다.\n\n요약 생성을 원하시면 각 언론사 시황 기사 전문(또는 최소 제목·핵심 문단)과 인덱스 번호를 함께 제공해 주십시오. 데이터가 입력되는 즉시 3~4개 문단의 요약과 키워드 매핑 JSON을 생성하겠습니다.",
-      "keywords": []
+      "summaryText": "12월 10일 뉴욕증시는 연준의 매파적 금리 인상에도 혼조 마감했다. 장 막판 반등이 나왔고 마이크론 등 반도체 강세가 나스닥100을 견인했다. 이 흐름은 국내 증시에도 반영돼 코스피는 1.71% 상승한 5351.09로 마감했다. 반도체 상승이 5300선 회복을 이끌었다.\n\n그러나 12월 11일 분위기는 급변했다. 연준 긴축 우려와 AI 자금난 공포가 겹쳤다. 글로벌 증시는 급락했고 아시아 증시는 검은 금요일을 맞았다. 코스피 5.36% 급락하며 5064.32로 마감했다. 미국 AI·반도체주도 추락했다. 필라델피아반도체지수 약세와 엔비디아 52주 저점 근접 보도가 나왔다. VIX는 폭등했다.\n\n시장 방향성은 단기 위험회피다. 연준 긴축과 AI 버블 경계감이 공통 압력이다. 반도체 규제 경계도 중국증시 하락 요인으로 작용했다. 다만 씨티는 미국 경제가 시장 우려보다 견조하다고 봤다. 한국 수출도 긍정적 신호로 평가했다. 트럼프의 미·중 무역휴전 연장 발언도 변수다.\n\n국내 증시는 반도체 훈풍과 급락이 교차했다. 섹터 차별화가 크다. 로베코자산운용은 아시아 증시가 미국 대비 여전히 매력적이라고 평가했다. 결론적으로 오늘 흐름은 상승이 아니라 하락 압력 우위의 위험회피 장세다. 다만 미국 경기 견조와 무역휴전 기대는 상쇄 요인으로 제시됐다.",
+      "keywords": [
+        {
+          "word": "반도체 강세",
+          "newsSummary": "초이스경제는 마이크론이 치솟으며 연준 악재 속에서도 나스닥100을 견인했다고 보도했다.",
+          "newsIndex": 23,
+          "originalLink": "https://news.google.com/rss/articles/CBMicEFVX3lxTE1QT05CenFzQl8yeWpqcm85MWFMelJKTHg4d3l0Sk93czJWZzBPNXVudWQ4U2lZaTNvQnlkWG83NFFBeGhzNTlzSjd5Q2hJcXNQVFRUTThXVGpUTkU2a2t0YXVDZkpUVDZXbzFPLUdkenfSAXNBVV95cUxNU3MzV2NvNTQ3S1Z3QXJRS0pfelI1VXFqekRQNlBzWFVJRzNsYW94ZWdfeVRvLTJvLXpBdFl0em53QVFYV3MyVWlfOHB2Rnp0RE95R0NFUzRlc0hqWC1CaHNXWktIOFpvUjg3QnV0WjhYR2NN?oc=5"
+        },
+        {
+          "word": "연준 긴축",
+          "newsSummary": "OBC 뉴스는 연준 긴축과 AI 쇼크가 겹치며 글로벌 증시가 급락했다고 보도했다.",
+          "newsIndex": 3,
+          "originalLink": "https://news.google.com/rss/articles/CBMiakFVX3lxTE44aG1fSEttNnFqblEtS0tGbmFKVHJQX3NnYTdaZDcwdGJrR3pUeWk0NWVHVUgzaEhpLV9NcVFMWklWa0VQUmpnblBvdVZKNzI3WGtUYUtMT3VXNDZPVHRITl9tUGF1ZF95dXc?oc=5"
+        },
+        {
+          "word": "AI 자금난",
+          "newsSummary": "네이버페이 머니스토리는 AI 자금난 공포로 뉴욕증시가 급락했다고 전했다.",
+          "newsIndex": 20,
+          "originalLink": "https://news.google.com/rss/articles/CBMiWEFVX3lxTE91d2N6NUFMNFJySENWNTV6T0g5Y1BEU2VPWDFoX1ctaHQzbERDYmNmNFBXNUNBNnJObGpFdDFfUDE0TzQzNVdpV3VkLVFXNkd0Ml9TU3B6cnI?oc=5"
+        },
+        {
+          "word": "코스피 5.36% 급락",
+          "newsSummary": "포커스온경제는 코스피가 5.36% 급락하고 미국 긴축과 AI 자금난으로 아시아 증시가 검은 금요일을 맞았다고 보도했다.",
+          "newsIndex": 22,
+          "originalLink": "https://news.google.com/rss/articles/CBMiYEFVX3lxTFB4MXRVREpuLVo1b09wN1JjQnd2UVpHVThLQXdwSWEyVGYwUHhfd3NBQS13U0hMNkkxa3Yzbzd5U0pBXzF1U2o5LTZXNWdGQjFBQk5LdU11d1A4ellMSkdLWA?oc=5"
+        },
+        {
+          "word": "미·중 무역휴전 연장",
+          "newsSummary": "헤럴드경제는 트럼프가 다음 달 만료되는 미·중 무역휴전을 연장하겠다고 밝혔다고 전했다.",
+          "newsIndex": 13,
+          "originalLink": "https://news.google.com/rss/articles/CBMiVkFVX3lxTFBHaTVsRGgzalZsczJQc1djN096emNrZUllcGZpOGprVk1MVmNDUEdUWWRlb2xDV1hiWGdvdmJ2V1pmSUtHV1VQc3VockhGRXhZMDJ6b05B?oc=5"
+        }
+      ]
     }
   },
   "section2": {

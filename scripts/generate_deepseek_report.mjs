@@ -480,7 +480,7 @@ async function fetchNaverPollingData(code) {
 }
 
 async function fetchGoogleNews(query, maxAgeDays = 14) {
-  const datedQuery = maxAgeDays ? `${query} when:${maxAgeDays}d` : query;
+  const datedQuery = maxAgeDays ? `(${query}) when:${maxAgeDays}d` : query;
   const url = `https://news.google.com/rss/search?q=${encodeURIComponent(datedQuery)}&hl=ko&gl=KR&ceid=KR:ko`;
   try {
     const response = await fetch(url, {
@@ -937,7 +937,7 @@ async function main() {
 
     console.log('Generating Section 1: Macro Summary & Indices...');
     const [
-      macroNews,
+      macroNewsInitial,
       dowJones,
       sp500,
       nasdaq,
@@ -947,7 +947,7 @@ async function main() {
       exchangeRate,
       wti,
     ] = await Promise.all([
-      fetchGoogleNews('미국 증시 마감 OR 글로벌 경제', 3),
+      fetchGoogleNews('미국 증시 마감 OR 글로벌 경제', 7),
       fetchYahooFinance('^DJI'),
       fetchYahooFinance('^GSPC'),
       fetchYahooFinance('^IXIC'),
@@ -957,6 +957,26 @@ async function main() {
       fetchYahooFinance('KRW=X'),
       fetchYahooFinance('CL=F'),
     ]);
+
+    let macroNews = macroNewsInitial;
+    if (macroNews.length < 3) {
+      const extraMacro = await fetchGoogleNews('뉴욕증시 OR 미국 증시 OR 코스피', 7);
+      macroNews = [...macroNews, ...extraMacro];
+    }
+    if (macroNews.length === 0) {
+      macroNews = await fetchGoogleNews('미국 증시 마감 OR 글로벌 경제', 0);
+    }
+
+    const indexSnapshot = [
+      dowJones && `다우존스 ${dowJones.value} (${dowJones.percent1d}%)`,
+      sp500 && `S&P500 ${sp500.value} (${sp500.percent1d}%)`,
+      nasdaq && `나스닥 ${nasdaq.value} (${nasdaq.percent1d}%)`,
+      sox && `필라델피아반도체 ${sox.value} (${sox.percent1d}%)`,
+      kospi && `코스피 ${kospi.value} (${kospi.percent1d}%)`,
+      kosdaq && `코스닥 ${kosdaq.value} (${kosdaq.percent1d}%)`,
+      exchangeRate && `원/달러 환율 ${exchangeRate.value} (${exchangeRate.percent1d}%)`,
+      wti && `WTI 유가 ${wti.value} (${wti.percent1d}%)`,
+    ].filter(Boolean).join(', ');
 
     const macroPrompt = `
     당신은 객관적이고 팩트에 기반한 시황 분석가입니다.
@@ -975,6 +995,9 @@ async function main() {
     각 키워드에 대해, 그 배경이 된 원본 뉴스의 '한국어 요약본(2문장 내외)'과 해당 뉴스의 인덱스 번호(newsIndex)를 매핑해서 JSON 형식으로 출력해.
     ⚠️ 주의: "word" 필드의 값은 반드시 "summaryText" 문장 안에 존재하는 정확히 일치하는 부분 문자열이어야 한다.
     
+    [주요 지수 현황]
+    ${indexSnapshot}
+
     [뉴스 데이터]
     ${macroNews.slice(0, 25).map((n, i) => `[인덱스: ${i}] (${n.pubDate}) 제목: ${n.title}\n미리보기: ${n.description}`).join('\n\n')}
     
