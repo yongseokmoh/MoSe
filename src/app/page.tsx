@@ -2,6 +2,7 @@ export const dynamic = 'force-dynamic';
 import AccordionNews from '@/components/AccordionNews';
 import MacroSummaryClient from '@/components/MacroSummaryClient';
 import QuickNavClient from '@/components/QuickNavClient';
+import UsageTracker from '@/components/UsageTracker';
 import fs from 'fs';
 import path from 'path';
 import { USFlag, KRFlag } from '@/components/Flags';
@@ -206,6 +207,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ a
 
   return (
     <div className="min-h-screen bg-[var(--muted)]/20 max-w-[640px] mx-auto shadow-xl relative pb-20 overflow-x-hidden">
+      <UsageTracker reportDate={report?.date || ''} />
 
       {/* Top Nav + Quick Jump Menu */}
       <QuickNavClient majorCount={major.length} interestCount={interest.length} />
@@ -223,7 +225,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ a
         </div>
 
         {/* 거시 및 글로벌 지수 */}
-        <section id="section-macro" className="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 shadow-sm">
+        <section id="section-macro" data-track-section="macro" className="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 shadow-sm">
           <h2 className="font-bold text-[1.6rem] mb-3 text-[var(--primary)]">거시 및 글로벌 지수</h2>
           <div className="grid grid-cols-2 gap-2 mb-4">
             <IndexCard title={<><USFlag /> 다우존스</>} data={s1.dowJones} />
@@ -239,7 +241,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ a
         </section>
 
         {/* 내 종목 맞춤 미국 섹터 */}
-        <section id="section-us" className="bg-gradient-to-br from-[var(--primary)]/10 to-[var(--background)] border border-[var(--primary)]/20 rounded-2xl p-4 shadow-sm">
+        <section id="section-us" data-track-section="us_sectors" className="bg-gradient-to-br from-[var(--primary)]/10 to-[var(--background)] border border-[var(--primary)]/20 rounded-2xl p-4 shadow-sm">
           <h2 className="font-bold text-[1.6rem] mb-3 text-[var(--primary)]">미국 섹터 동향 및 전망</h2>
 
           {Array.isArray(s2Summary) ? (
@@ -310,7 +312,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ a
                           <span className="text-lg md:text-[1.4rem]">📰</span> 섹터 주요 외신 (AI 번역)
                         </h4>
                         {sector.news.map((newsItem: any, index: number) => (
-                          <AccordionNews key={index} category={newsItem.category} news={{ id: `sector-${idx}-news-${index}`, title: newsItem.title, content: newsItem.link, articleSummary: newsItem.articleSummary, isForeign: newsItem.isForeign }} />
+                          <AccordionNews key={index} stockName={`[미국섹터] ${sector.sectorName}`} category={newsItem.category} news={{ id: `sector-${idx}-news-${index}`, title: newsItem.title, content: newsItem.link, articleSummary: newsItem.articleSummary, isForeign: newsItem.isForeign }} />
                         ))}
                       </div>
                     )}
@@ -329,10 +331,10 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ a
         </section>
 
         {/* 주요 종목 */}
-        <div id="section-major">
+        <div id="section-major" data-track-section="major_stocks">
           <h2 className="font-bold text-[1.6rem] px-1 mb-3">주요 종목 <span className="text-[1.2rem] font-normal text-[var(--muted-foreground)]">(리포트/장외거래 포함)</span></h2>
           {major.length > 0 ? major.map((stock: any) => (
-            <section key={stock.id || stock.name} className="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 shadow-sm mb-4 border-l-4 border-l-blue-500">
+            <section key={stock.id || stock.name} data-track-stock={stock.name} className="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 shadow-sm mb-4 border-l-4 border-l-blue-500">
               <div className="flex justify-between items-center mb-3">
                 <h3 className="font-bold text-[1.625rem]">
                   {stock.name}
@@ -344,17 +346,17 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ a
                  <SummaryList text={stock.summary} />
               </div>
               {stock.news?.map((newsItem: any, index: number) => (
-                <AccordionNews key={index} category={newsItem.category} news={{ id: `${stock.name}-${index}`, title: newsItem.title, content: newsItem.link, articleSummary: newsItem.articleSummary }} />
+                <AccordionNews key={index} stockName={stock.name} category={newsItem.category} news={{ id: `${stock.name}-${index}`, title: newsItem.title, content: newsItem.link, articleSummary: newsItem.articleSummary }} />
               ))}
             </section>
           )) : <p className="text-[1.4rem] text-[var(--muted-foreground)] px-2">등록된 주요 종목이 없습니다.</p>}
         </div>
 
         {/* 관심 종목 */}
-        <div id="section-interest">
+        <div id="section-interest" data-track-section="interest_stocks">
           <h2 className="font-bold text-[1.6rem] px-1 mb-3">관심 종목</h2>
           {interest.length > 0 ? interest.map((stock: any) => (
-            <section key={stock.id || stock.name} className="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 shadow-sm mb-4 border-l-4 border-l-gray-400">
+            <section key={stock.id || stock.name} data-track-stock={stock.name} className="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 shadow-sm mb-4 border-l-4 border-l-gray-400">
               <div className="flex justify-between items-center mb-3">
                 <h3 className="font-bold text-[1.625rem]">
                   {stock.name}
@@ -366,7 +368,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ a
                  <SummaryList text={stock.summary} />
               </div>
               {stock.news?.map((newsItem: any, index: number) => (
-                <AccordionNews key={index} category={newsItem.category} news={{ id: `${stock.name}-${index}`, title: newsItem.title, content: newsItem.link, articleSummary: newsItem.articleSummary }} />
+                <AccordionNews key={index} stockName={stock.name} category={newsItem.category} news={{ id: `${stock.name}-${index}`, title: newsItem.title, content: newsItem.link, articleSummary: newsItem.articleSummary }} />
               ))}
             </section>
           )) : <p className="text-[1.4rem] text-[var(--muted-foreground)] px-2">등록된 관심 종목이 없습니다.</p>}

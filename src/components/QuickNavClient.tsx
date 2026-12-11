@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
+import { emitTrackEvent } from '@/lib/analytics';
 
 interface QuickNavProps {
   majorCount: number;
@@ -21,6 +22,7 @@ export default function QuickNavClient({ majorCount, interestCount }: QuickNavPr
 
   const scrollToSection = (id: string) => {
     setMenuOpen(false);
+    emitTrackEvent({ type: 'quick_nav', target: id });
     const el = document.getElementById(id);
     if (el) {
       const y = el.getBoundingClientRect().top + window.scrollY - 76;
@@ -88,7 +90,10 @@ export default function QuickNavClient({ majorCount, interestCount }: QuickNavPr
       {showTopBtn && (
         <button
           type="button"
-          onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+          onClick={() => {
+            emitTrackEvent({ type: 'quick_nav', target: 'top' });
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          }}
           aria-label="맨 위로 이동"
           className="fixed bottom-5 right-5 z-30 w-12 h-12 rounded-full bg-[var(--foreground)]/85 text-[var(--background)] shadow-lg flex items-center justify-center text-xl font-extrabold active:scale-95 transition-transform backdrop-blur-sm"
         >

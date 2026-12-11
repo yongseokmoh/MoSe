@@ -1,5 +1,6 @@
 'use client';
 import { useState } from 'react';
+import { emitTrackEvent } from '@/lib/analytics';
 
 export default function MacroSummaryClient({ summaryData }: { summaryData: any }) {
   const [selectedKeyword, setSelectedKeyword] = useState<any>(null);
@@ -41,7 +42,12 @@ export default function MacroSummaryClient({ summaryData }: { summaryData: any }
       parts.push(
         <span 
           key={currentMatch.index} 
-          onClick={() => setSelectedKeyword(keywordObj)}
+          onClick={() => {
+            setSelectedKeyword(keywordObj);
+            if (keywordObj?.word) {
+              emitTrackEvent({ type: 'macro_keyword', target: keywordObj.word });
+            }
+          }}
           className="text-blue-700 dark:text-blue-400 font-extrabold cursor-pointer border-b-2 border-blue-300 hover:bg-blue-100 dark:hover:bg-blue-900/50 active:bg-blue-200 transition-colors"
         >
           {currentMatch[0]}

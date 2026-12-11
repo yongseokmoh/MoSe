@@ -1,12 +1,14 @@
 'use client';
 import { useState } from 'react';
+import { emitTrackEvent } from '@/lib/analytics';
 
-export default function AccordionNews({ news, category }: { news: any, category?: 'most_viewed' | 'sudden' | 'normal' }) {
+export default function AccordionNews({ news, category, stockName }: { news: any, category?: 'most_viewed' | 'sudden' | 'normal', stockName?: string }) {
   const [isOpen, setIsOpen] = useState(false);
   const [isScraping, setIsScraping] = useState(false);
 
   const handleScrap = async (e: React.MouseEvent) => {
     e.stopPropagation();
+    emitTrackEvent({ type: 'scrap_click', target: cleanTitle, stock: stockName, category });
     setIsScraping(true);
     try {
       const res = await fetch('/api/scrap', {
@@ -33,7 +35,13 @@ export default function AccordionNews({ news, category }: { news: any, category?
       {/* 아코디언 헤더 */}
       <div
         className="p-3 md:p-4 flex flex-col gap-1.5 md:gap-2 cursor-pointer active:bg-[var(--muted)]/50 transition-colors"
-        onClick={() => setIsOpen(!isOpen)}
+        onClick={() => {
+          const next = !isOpen;
+          setIsOpen(next);
+          if (next) {
+            emitTrackEvent({ type: 'accordion_open', target: cleanTitle, stock: stockName, category });
+          }
+        }}
       >
         <span className="font-semibold text-base md:text-[1.3125rem] leading-snug w-full">
           {category === 'sudden' && <span className="inline-block text-xs md:text-[1rem] bg-red-100 text-red-700 dark:bg-red-900/80 dark:text-red-300 px-2 py-0.5 rounded mr-2 align-middle font-extrabold mb-1">🔥 급증</span>}
@@ -63,7 +71,10 @@ export default function AccordionNews({ news, category }: { news: any, category?
               href={articleUrl}
               target="_blank"
               rel="noopener noreferrer"
-              onClick={(e) => e.stopPropagation()}
+              onClick={(e) => {
+                e.stopPropagation();
+                emitTrackEvent({ type: 'article_click', target: cleanTitle, stock: stockName, category });
+              }}
               className="flex-1 text-center text-base md:text-[1.3125rem] font-bold bg-blue-500 hover:bg-blue-600 active:scale-95 text-white py-2.5 md:py-3 rounded-lg md:rounded-xl shadow transition-all"
             >
               📰 원문 보기
