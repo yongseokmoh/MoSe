@@ -1,0 +1,16 @@
+{
+  "name": "MoSe News",
+  "short_name": "MoSe News",
+  "description": "어머님을 위한 맞춤형 투자 뉴스",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#3b82f6",
+  "icons": [
+    {
+      "src": "/background.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg"
+    }
+  ]
+}

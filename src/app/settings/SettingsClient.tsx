@@ -7,6 +7,7 @@ export default function SettingsClient({ initialProfile }: { initialProfile: any
   const [newStock, setNewStock] = useState('');
   const [newType, setNewType] = useState('major');
   const [isSaving, setIsSaving] = useState(false);
+  const [hasChanges, setHasChanges] = useState(false);
 
   const handleAdd = () => {
     if (!newStock.trim()) return;
@@ -21,6 +22,7 @@ export default function SettingsClient({ initialProfile }: { initialProfile: any
     };
     setProfile(updated);
     setNewStock('');
+    setHasChanges(true);
   };
 
   const handlePromote = (stock: any) => {
@@ -29,6 +31,7 @@ export default function SettingsClient({ initialProfile }: { initialProfile: any
       ...profile,
       stocks: profile.stocks.map((s: any) => s.name === stock.name ? { ...s, type: newType } : s)
     });
+    setHasChanges(true);
   };
 
   const handleDemote = (stock: any) => {
@@ -37,6 +40,7 @@ export default function SettingsClient({ initialProfile }: { initialProfile: any
       ...profile,
       stocks: profile.stocks.map((s: any) => s.name === stock.name ? { ...s, type: newType } : s)
     });
+    setHasChanges(true);
   };
 
   const handleRemove = (name: string) => {
@@ -44,6 +48,7 @@ export default function SettingsClient({ initialProfile }: { initialProfile: any
       ...profile,
       stocks: profile.stocks.filter((s: any) => s.name !== name)
     });
+    setHasChanges(true);
   };
 
   const handleSave = async () => {
@@ -54,7 +59,10 @@ export default function SettingsClient({ initialProfile }: { initialProfile: any
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(profile)
       });
-      if (res.ok) alert('✅ 저장되었습니다!');
+      if (res.ok) {
+        setHasChanges(false);
+        alert('✅ 저장되었습니다!\n내일 아침 리포트부터 반영됩니다.');
+      }
       else alert('❌ 저장 실패');
     } catch (e) {
       alert('오류가 발생했습니다.');
@@ -71,8 +79,12 @@ export default function SettingsClient({ initialProfile }: { initialProfile: any
       <div className="flex justify-between items-center px-5 py-4 border-b border-[var(--border)] bg-[var(--background)] sticky top-0 shadow-sm z-10">
         <Link href="/" className="text-[2.2rem]">⬅️</Link>
         <span className="font-extrabold text-[1.8rem] tracking-tight">⚙️ 종목 설정</span>
-        <button onClick={handleSave} disabled={isSaving} className="font-bold text-[var(--primary)] bg-[var(--primary)]/10 px-4 py-2 rounded-full">
-          {isSaving ? '저장중...' : '💾 저장'}
+        <button
+          onClick={handleSave}
+          disabled={isSaving}
+          className={`font-bold px-4 py-2 rounded-full transition-colors ${hasChanges ? 'bg-[var(--primary)] text-[var(--primary-foreground)] shadow-md' : 'text-[var(--primary)] bg-[var(--primary)]/10'}`}
+        >
+          {isSaving ? '저장중...' : hasChanges ? '💾 저장하기' : '💾 저장'}
         </button>
       </div>
 

@@ -8,8 +8,13 @@ export default function ArchiveClient({ initialScraps }: { initialScraps: any[] 
 
   const formatTime = (iso: string) => {
     if (!iso) return '';
-    const d = new Date(iso);
-    return `${d.getMonth()+1}월 ${d.getDate()}일 ${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}`;
+    return new Date(iso).toLocaleString('ko-KR', {
+      timeZone: 'Asia/Seoul',
+      month: 'numeric',
+      day: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+    });
   };
 
   const handleUnscrap = async (scrapedAt: string) => {
@@ -79,7 +84,7 @@ export default function ArchiveClient({ initialScraps }: { initialScraps: any[] 
         ) : (
           <div className="text-center text-[var(--muted-foreground)] py-16 bg-[var(--card)] rounded-3xl border border-[var(--border)] border-dashed">
             <span className="text-4xl mb-4 block">📭</span>
-            보관함이 텅 비어 있습니다.<br/>메인 뉴스에서 <b>'스크랩'</b> 버튼을 눌러보세요!
+            보관함이 텅 비어 있습니다.<br/>메인 뉴스에서 <b>&apos;저장&apos;</b> 버튼을 눌러보세요!
           </div>
         )}
       </div>

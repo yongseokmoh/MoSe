@@ -19,11 +19,15 @@ export default function MacroSummaryClient({ summaryData }: { summaryData: any }
 
   // 키워드를 찾아 클릭 가능한 스팬 태그로 치환하는 로직
   const renderText = () => {
-    if (!keywords || !Array.isArray(keywords) || keywords.length === 0) return summaryText;
+    const validKeywords = Array.isArray(keywords)
+      ? keywords.filter((k: any) => typeof k?.word === 'string' && k.word.trim().length > 0)
+      : [];
+    if (validKeywords.length === 0 || !summaryText) return summaryText;
 
-    // 키워드들을 정규식(Regex)으로 변환 (안전을 위해 특수문자 이스케이프)
+    // 긴 키워드부터 매칭하여 부분 매칭 및 빈 문자열 무한 루프 방지
+    const sorted = [...validKeywords].sort((a: any, b: any) => b.word.length - a.word.length);
     const escapeRegExp = (str: string) => str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    const regex = new RegExp(`(${keywords.map((k: any) => escapeRegExp(k.word)).join('|')})`, 'g');
+    const regex = new RegExp(`(${sorted.map((k: any) => escapeRegExp(k.word)).join('|')})`, 'g');
     
     const parts = [];
     let currentIndex = 0;

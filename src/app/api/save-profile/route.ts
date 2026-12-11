@@ -13,7 +13,7 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: 'GitHub credentials missing' }, { status: 500 });
     }
 
-    const filePath = 'mose-app/src/data/user_profile.json';
+    const filePath = 'src/data/user_profile.json';
     const apiUrl = `https://api.github.com/repos/${repo}/contents/${filePath}`;
     
     // 1. 현재 파일의 SHA 값 가져오기 (GitHub API에서 덮어쓰기 할 때 필수)

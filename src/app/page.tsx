@@ -1,9 +1,9 @@
 export const dynamic = 'force-dynamic';
 import AccordionNews from '@/components/AccordionNews';
 import MacroSummaryClient from '@/components/MacroSummaryClient';
+import QuickNavClient from '@/components/QuickNavClient';
 import fs from 'fs';
 import path from 'path';
-import Link from 'next/link';
 import { USFlag, KRFlag } from '@/components/Flags';
 
 // 미니 차트 (Sparkline) - 카드 배경을 가득 채우는 Area Chart 형태로 업그레이드
@@ -83,7 +83,7 @@ const IndexCard = ({ title, data, highlight = false }: { title: React.ReactNode,
       
       {data.timestamp && (
         <div className="relative z-10 text-right text-[10px] md:text-xs text-slate-400 font-medium mt-1">
-          {new Date(data.timestamp).toLocaleString('ko-KR', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' })}
+          {new Date(data.timestamp).toLocaleString('ko-KR', { timeZone: 'Asia/Seoul', month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' })}
         </div>
       )}
     </div>
@@ -183,8 +183,14 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ a
 
   const formatDate = (isoString: string) => {
     if (!isoString) return '업데이트 대기중';
-    const date = new Date(isoString);
-    return `${date.getMonth() + 1}월 ${date.getDate()}일 리포트`;
+    const parts = new Intl.DateTimeFormat('ko-KR', {
+      timeZone: 'Asia/Seoul',
+      month: 'numeric',
+      day: 'numeric',
+    }).formatToParts(new Date(isoString));
+    const m = parts.find(p => p.type === 'month')?.value;
+    const d = parts.find(p => p.type === 'day')?.value;
+    return `${m}월 ${d}일 리포트`;
   };
 
   const s1 = report?.section1 || report?.market || {};
@@ -201,17 +207,8 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ a
   return (
     <div className="min-h-screen bg-[var(--muted)]/20 max-w-[640px] mx-auto shadow-xl relative pb-20 overflow-x-hidden">
 
-      {/* Top Nav */}
-      <div className="flex justify-between items-center px-5 py-4 border-b border-[var(--border)] bg-[var(--background)] sticky top-0 z-10 shadow-sm">
-        <div className="flex items-center gap-3">
-           <span className="text-[1.8rem] cursor-pointer">☰</span>
-           <span className="font-extrabold text-[1.8rem] tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-blue-500 to-indigo-500">MoSe News</span>
-        </div>
-        <div className="flex gap-4 text-[1.8rem]">
-          <Link href="/archive" className="cursor-pointer" title="보관함">💾</Link>
-          <Link href="/settings" className="cursor-pointer" title="종목 설정">⚙️</Link>
-        </div>
-      </div>
+      {/* Top Nav + Quick Jump Menu */}
+      <QuickNavClient majorCount={major.length} interestCount={interest.length} />
 
       <div className="px-4 py-5 space-y-6">
         <div className="flex flex-col mb-2 px-1">
@@ -220,13 +217,13 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ a
           </div>
           {report?.date && (
             <div className="text-[1.1rem] text-[var(--muted-foreground)] font-medium">
-              {new Date(report.date).toLocaleString('ko-KR', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}
+              {new Date(report.date).toLocaleString('ko-KR', { timeZone: 'Asia/Seoul', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })} 업데이트
             </div>
           )}
         </div>
 
         {/* 거시 및 글로벌 지수 */}
-        <section className="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 shadow-sm">
+        <section id="section-macro" className="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 shadow-sm">
           <h2 className="font-bold text-[1.6rem] mb-3 text-[var(--primary)]">거시 및 글로벌 지수</h2>
           <div className="grid grid-cols-2 gap-2 mb-4">
             <IndexCard title={<><USFlag /> 다우존스</>} data={s1.dowJones} />
@@ -242,7 +239,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ a
         </section>
 
         {/* 내 종목 맞춤 미국 섹터 */}
-        <section className="bg-gradient-to-br from-[var(--primary)]/10 to-[var(--background)] border border-[var(--primary)]/20 rounded-2xl p-4 shadow-sm">
+        <section id="section-us" className="bg-gradient-to-br from-[var(--primary)]/10 to-[var(--background)] border border-[var(--primary)]/20 rounded-2xl p-4 shadow-sm">
           <h2 className="font-bold text-[1.6rem] mb-3 text-[var(--primary)]">미국 섹터 동향 및 전망</h2>
 
           {Array.isArray(s2Summary) ? (
@@ -287,7 +284,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ a
                       <HighlightedText text={sector.overnightTrend} keywords={keywords} />
                     </div>
                     <div className="text-sm md:text-[1.2rem] leading-relaxed text-[var(--muted-foreground)] bg-[var(--muted)]/30 p-2 md:p-3 rounded-lg mb-2">
-                      <span className="font-bold text-[var(--foreground)]">과거 패턴: </span>
+                      <span className="font-bold text-[var(--foreground)]">국내 영향: </span>
                       <HighlightedText text={sector.historicalImpact} keywords={keywords} />
                     </div>
                     {sector.outlook && (
@@ -320,8 +317,8 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ a
                   </div>
                 );
               })}
-              <div className="text-xs md:text-[1.2rem] text-[var(--muted-foreground)] text-right mt-2 mb-4">
-                ※ 과거의 패턴이 미래의 결과를 보장하지는 않습니다.
+              <div className="text-xs md:text-[1.05rem] text-[var(--muted-foreground)] text-right mt-2 mb-2">
+                ※ 간밤 미국 섹터 동향 기반 참고 정보입니다.
               </div>
             </div>
           ) : (
@@ -332,7 +329,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ a
         </section>
 
         {/* 주요 종목 */}
-        <div>
+        <div id="section-major">
           <h2 className="font-bold text-[1.6rem] px-1 mb-3">주요 종목 <span className="text-[1.2rem] font-normal text-[var(--muted-foreground)]">(리포트/장외거래 포함)</span></h2>
           {major.length > 0 ? major.map((stock: any) => (
             <section key={stock.id || stock.name} className="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 shadow-sm mb-4 border-l-4 border-l-blue-500">
@@ -354,7 +351,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ a
         </div>
 
         {/* 관심 종목 */}
-        <div>
+        <div id="section-interest">
           <h2 className="font-bold text-[1.6rem] px-1 mb-3">관심 종목</h2>
           {interest.length > 0 ? interest.map((stock: any) => (
             <section key={stock.id || stock.name} className="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 shadow-sm mb-4 border-l-4 border-l-gray-400">
@@ -375,17 +372,13 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ a
           )) : <p className="text-[1.4rem] text-[var(--muted-foreground)] px-2">등록된 관심 종목이 없습니다.</p>}
         </div>
 
-        {/* 관망 종목 */}
-        <section className="bg-[var(--background)] border border-[var(--border)] border-dashed rounded-2xl p-4 opacity-80">
-          <h2 className="font-bold text-[1.6rem] mb-2 text-[var(--muted-foreground)]">관망 종목 (슬립모드 해제)</h2>
-          {watchlist.length > 0 ? (
-            watchlist.map((stock:any) => <div key={stock.name}>{stock.name} 깨어남!</div>)
-          ) : (
-            <p className="text-[1.3rem] text-[var(--muted-foreground)] leading-relaxed mt-2">
-              현재 관망 종목 중 뉴스량이 폭증하여 슬립모드가 해제된 종목이 없습니다.
-            </p>
-          )}
-        </section>
+        {/* 관망 종목 (데이터 있을 때만 노출) */}
+        {watchlist.length > 0 && (
+          <section className="bg-[var(--background)] border border-[var(--border)] border-dashed rounded-2xl p-4 opacity-80">
+            <h2 className="font-bold text-[1.6rem] mb-2 text-[var(--muted-foreground)]">관망 종목 (슬립모드 해제)</h2>
+            {watchlist.map((stock: any) => <div key={stock.name}>{stock.name} 깨어남!</div>)}
+          </section>
+        )}
 
       </div>
     </div>

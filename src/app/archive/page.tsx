@@ -1,3 +1,5 @@
+import fs from 'fs';
+import path from 'path';
 import ArchiveClient from './ArchiveClient';
 
 export const dynamic = 'force-dynamic';
@@ -8,8 +10,9 @@ export default async function ArchivePage() {
     const token = process.env.GITHUB_PAT;
     const repo = process.env.GITHUB_REPO;
     
+    let loadedFromGithub = false;
     if (token && repo) {
-      const apiUrl = `https://api.github.com/repos/${repo}/contents/mose-app/src/data/user_profile.json`;
+      const apiUrl = `https://api.github.com/repos/${repo}/contents/src/data/user_profile.json`;
       const res = await fetch(apiUrl, {
         headers: {
           'Authorization': `Bearer ${token}`,
@@ -22,13 +25,12 @@ export default async function ArchivePage() {
         const data = await res.json();
         const decoded = Buffer.from(data.content, 'base64').toString('utf-8');
         profile = JSON.parse(decoded);
+        loadedFromGithub = true;
       }
     }
     
     // Fallback: API 실패 시 로컬 읽기
-    if (!profile.scraps || profile.scraps.length === 0) {
-      const fs = require('fs');
-      const path = require('path');
+    if (!loadedFromGithub) {
       const filePath = path.join(process.cwd(), 'src', 'data', 'user_profile.json');
       profile = JSON.parse(fs.readFileSync(filePath, 'utf8'));
     }

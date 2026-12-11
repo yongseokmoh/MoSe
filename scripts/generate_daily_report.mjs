@@ -9,7 +9,7 @@ try {
   const repo = process.env.GITHUB_REPO;
   if (token && repo) {
     console.log("Fetching user_profile.json from GitHub...");
-    const apiUrl = `https://api.github.com/repos/${repo}/contents/mose-app/src/data/user_profile.json`;
+    const apiUrl = `https://api.github.com/repos/${repo}/contents/src/data/user_profile.json`;
     const res = await fetch(apiUrl, { headers: { 'Authorization': `Bearer ${token}`, 'Accept': 'application/vnd.github+json' }});
     if (res.ok) {
       const data = await res.json();

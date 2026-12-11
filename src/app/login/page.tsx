@@ -42,6 +42,8 @@ export default function Login() {
           value={pin}
           onChange={(e) => setPin(e.target.value)}
           onKeyDown={(e) => e.key === 'Enter' && handleLogin()}
+          inputMode="numeric"
+          pattern="[0-9]*"
           placeholder="PIN 코드를 입력하세요"
           className="w-full p-4 rounded-2xl border-2 border-[var(--border)] bg-[var(--background)] mb-4 text-center text-[2.0rem] tracking-[0.5em] font-bold focus:border-[var(--primary)] focus:outline-none transition-colors"
           maxLength={4}

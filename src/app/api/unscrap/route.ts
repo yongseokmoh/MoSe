@@ -9,7 +9,7 @@ export async function POST(req: Request) {
     
     if (!token || !repo) return NextResponse.json({ error: 'GitHub credentials missing' }, { status: 500 });
 
-    const filePath = 'mose-app/src/data/user_profile.json';
+    const filePath = 'src/data/user_profile.json';
     const apiUrl = `https://api.github.com/repos/${repo}/contents/${filePath}`;
     
     const getRes = await fetch(apiUrl, {

@@ -1,3 +1,5 @@
+import fs from 'fs';
+import path from 'path';
 import SettingsClient from './SettingsClient';
 
 export const dynamic = 'force-dynamic';
@@ -10,7 +12,7 @@ export default async function SettingsPage() {
     const repo = process.env.GITHUB_REPO; // ex: yongseokmoh/MoSe
     
     if (token && repo) {
-      const apiUrl = `https://api.github.com/repos/${repo}/contents/mose-app/src/data/user_profile.json`;
+      const apiUrl = `https://api.github.com/repos/${repo}/contents/src/data/user_profile.json`;
       const res = await fetch(apiUrl, {
         headers: {
           'Authorization': `Bearer ${token}`,
@@ -30,8 +32,6 @@ export default async function SettingsPage() {
     
     // Fallback: GitHub 토큰이 없거나 API 호출 실패 시 로컬 파일 읽기
     if (initialProfile.stocks.length === 0) {
-      const fs = require('fs');
-      const path = require('path');
       const filePath = path.join(process.cwd(), 'src', 'data', 'user_profile.json');
       initialProfile = JSON.parse(fs.readFileSync(filePath, 'utf8'));
     }
